@@ -16,22 +16,39 @@ jobs:
       - run: npm install --legacy-peer-deps
       - run: npm install --save-dev --legacy-peer-deps electron electron-builder
       - run: npm run build
-      - name: Generate Self-Signed Windows Cert & Build Signed EXE
+      - name: Generate Electron Config, Self-Signed Cert & Build Signed EXE
         shell: pwsh
         run: |
+          @'
+          {
+            "appId": "com.redlinecanyon.game",
+            "productName": "Redline Canyon",
+            "directories": {
+              "output": "release-win"
+            },
+            "files": [
+              "dist/**/*",
+              "electron-main.cjs",
+              "electron-preload.cjs",
+              "assets/**/*"
+            ],
+            "extraMetadata": {
+              "main": "electron-main.cjs"
+            },
+            "win": {
+              "target": "portable",
+              "icon": "assets/icon.png",
+              "artifactName": "Redline Canyon.exe"
+            }
+          }
+          '@ | Out-File -Encoding utf8 electron-builder.json
+
           $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Redline Canyon" -KeyUsage DigitalSignature -FriendlyName "Redline Canyon" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
           $pwd = ConvertTo-SecureString -String "redline123" -Force -AsPlainText
           Export-PfxCertificate -Cert $cert -FilePath "win-cert.pfx" -Password $pwd
           $env:CSC_LINK = "$PWD\win-cert.pfx"
           $env:CSC_KEY_PASSWORD = "redline123"
-          npx electron-builder --win portable `
-            --config.appId="com.redlinecanyon.game" `
-            --config.productName="Redline Canyon" `
-            --config.artifactName="Redline Canyon.exe" `
-            --config.directories.output="release-win" `
-            --config.files="dist/**/*,electron-main.cjs,electron-preload.cjs,assets/**/*" `
-            --config.extraMetadata.main="electron-main.cjs" `
-            --config.win.icon="assets/icon.png"
+          npx electron-builder --config electron-builder.json
       - uses: actions/upload-artifact@v4
         with:
           name: Redline-Canyon-Windows-EXE
@@ -53,6 +70,17 @@ jobs:
       - run: npm run build
       - name: Initialize Android & Generate Launcher Icons
         run: |
+          rm -f capacitor.config.ts
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.redlinecanyon.game",
+            "appName": "Redline Canyon",
+            "webDir": "dist",
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
           npx cap add android
           npx @capacitor/assets generate --iconBackgroundColor '#1a110b'
           npx cap sync android
