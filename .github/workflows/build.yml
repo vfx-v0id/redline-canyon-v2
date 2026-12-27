@@ -14,12 +14,12 @@ jobs:
         with:
           node-version: 20
       - run: npm install --legacy-peer-deps
-      - run: npm install --save-dev --legacy-peer-deps electron electron-builder
+      - run: npm install --save-dev --legacy-peer-deps electron electron-builder sharp
       - run: npm run build
       - name: Convert Icon to Real PNG, Sign & Build EXE
         shell: pwsh
         run: |
-          ffmpeg -y -i assets/icon.png -vf scale=512:512 assets/icon-valid.png
+          node -e "require('sharp')('assets/icon.png').resize(512, 512).png().toFile('assets/icon-valid.png')"
           @'
           {
             "appId": "com.redlinecanyon.game",
@@ -67,11 +67,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - run: npm install --legacy-peer-deps
-      - run: npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/assets@3
+      - run: npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/assets@3 sharp
       - run: npm run build
       - name: Initialize Android & Generate Launcher Icons
         run: |
-          ffmpeg -y -i assets/icon.png -vf scale=1024:1024 assets/icon-real.png
+          node -e "require('sharp')('assets/icon.png').resize(1024, 1024).png().toFile('assets/icon-real.png')"
           mv assets/icon-real.png assets/icon.png
           rm -f capacitor.config.ts
           cat << 'EOF' > capacitor.config.json
