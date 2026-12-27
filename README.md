@@ -2,11 +2,9 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# Made by vfx-v0id!!!
 
 This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/fd0fae7e-9bd0-4fb6-bd98-51817cac7826
 
 ## Run Locally
 
