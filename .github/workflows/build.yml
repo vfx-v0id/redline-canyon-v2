@@ -13,8 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - run: npm install --save-dev electron electron-builder
+      - run: npm install --legacy-peer-deps
+      - run: npm install --save-dev --legacy-peer-deps electron electron-builder
       - run: npm run build
       - name: Generate Self-Signed Windows Cert & Build Signed EXE
         shell: pwsh
@@ -48,8 +48,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - run: npm install
-      - run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/assets
+      - run: npm install --legacy-peer-deps
+      - run: npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/assets
       - run: npm run build
       - name: Initialize Android & Generate Launcher Icons
         run: |
