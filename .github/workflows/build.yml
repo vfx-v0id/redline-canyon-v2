@@ -16,9 +16,10 @@ jobs:
       - run: npm install --legacy-peer-deps
       - run: npm install --save-dev --legacy-peer-deps electron electron-builder
       - run: npm run build
-      - name: Generate Electron Config, Self-Signed Cert & Build Signed EXE
+      - name: Convert Icon to Real PNG, Sign & Build EXE
         shell: pwsh
         run: |
+          ffmpeg -y -i assets/icon.png -vf scale=512:512 assets/icon-valid.png
           @'
           {
             "appId": "com.redlinecanyon.game",
@@ -37,7 +38,7 @@ jobs:
             },
             "win": {
               "target": "portable",
-              "icon": "assets/icon.png",
+              "icon": "assets/icon-valid.png",
               "artifactName": "Redline Canyon.exe"
             }
           }
@@ -66,10 +67,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - run: npm install --legacy-peer-deps
-      - run: npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/assets
+      - run: npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/assets@3
       - run: npm run build
       - name: Initialize Android & Generate Launcher Icons
         run: |
+          ffmpeg -y -i assets/icon.png -vf scale=1024:1024 assets/icon-real.png
+          mv assets/icon-real.png assets/icon.png
           rm -f capacitor.config.ts
           cat << 'EOF' > capacitor.config.json
           {
